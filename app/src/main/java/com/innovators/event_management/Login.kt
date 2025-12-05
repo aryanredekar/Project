@@ -60,6 +60,8 @@ class Login : AppCompatActivity() {
                 == PackageManager.PERMISSION_GRANTED
             ) {
                 sendOtp(phone, generatedOtp)
+                val intent = Intent(this, WorkingProffession::class.java)
+                intent.putExtra("PHN",phone)
             } else {
                 ActivityCompat.requestPermissions(
                     this,
@@ -86,7 +88,6 @@ class Login : AppCompatActivity() {
             // Open OTP screen and send OTP via Intent
             val intent = Intent(this, OTP::class.java)
             intent.putExtra("OTP_CODE", otp)            // keep this key same as OTP activity expects
-            intent.putExtra("PHONE_NUMBER", phone)      // use consistent key (I recommend "PHONE_NUMBER")
             startActivity(intent)
 
         } catch (e: Exception) {

@@ -31,8 +31,9 @@ class Username : AppCompatActivity() {
                 Toast.makeText(this, "Enter Username", Toast.LENGTH_SHORT).show()
             }
             else{
-                intent.putExtra("user",et_un)
+
                 val intent = Intent(this, WorkingProffession::class.java)
+                intent.putExtra("user",et_un)
                 startActivity(intent)
             }
         }

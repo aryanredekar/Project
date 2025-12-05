@@ -46,9 +46,12 @@ class WorkingProffession : AppCompatActivity() {
             val selectedProfession = professionEditText.text.toString().trim()
             if (selectedProfession in professions) {
                 Toast.makeText(this, "Profession: $selectedProfession", Toast.LENGTH_SHORT).show()
-                intent.putExtra("proff",selectedProfession)
 
+
+                val Username = intent.getStringExtra("user",)
                 val intent = Intent(this, Location::class.java)
+                intent.putExtra("proff",selectedProfession)
+                intent.putExtra("Username",Username)
                 startActivity(intent)
             } else {
                 professionInputLayout.error = "Please select a valid profession"
