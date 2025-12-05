@@ -16,19 +16,25 @@ import com.google.android.material.textfield.TextInputLayout
 
 class WorkingProffession : AppCompatActivity() {
     private val professions = arrayOf(
-        "Make Artist", "Event Manager", "Photographer", "Decorator",
-        "Caterers", "Mehendi Artist", "Fashion Designer",
-        "Vintage Car Owner", "Choreographer"
-    )
+    "Make Artist", "Event Manager", "Photographer", "Decorator",
+    "Caterers", "Mehendi Artist", "Fashion Designer",
+    "Vintage Car Owner", "Choreographer"
+)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = ContextCompat.getColor(this, R.color.primary_color)
         setContentView(R.layout.activity_working_proffession)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        val phone = intent.getStringExtra("PHN") ?: ""
+        val username = intent.getStringExtra("Username") ?: ""
+
         val professionEditText = findViewById<TextInputEditText>(R.id.professionEditText)
         val professionInputLayout = findViewById<TextInputLayout>(R.id.professionInputLayout)
         val submitButton = findViewById<MaterialButton>(R.id.submitProfessionButton)
@@ -38,6 +44,7 @@ class WorkingProffession : AppCompatActivity() {
             builder.setTitle("Select Profession")
             builder.setItems(professions) { _, which ->
                 professionEditText.setText(professions[which])
+                professionInputLayout.error = null
             }
             builder.show()
         }
@@ -47,12 +54,13 @@ class WorkingProffession : AppCompatActivity() {
             if (selectedProfession in professions) {
                 Toast.makeText(this, "Profession: $selectedProfession", Toast.LENGTH_SHORT).show()
 
-
-                val Username = intent.getStringExtra("user",)
+                // 👉 Now pass phone + username + proff to Location
                 val intent = Intent(this, Location::class.java)
-                intent.putExtra("proff",selectedProfession)
-                intent.putExtra("Username",Username)
+                intent.putExtra("PHN", phone)
+                intent.putExtra("Username", username)
+                intent.putExtra("proff", selectedProfession)
                 startActivity(intent)
+                finish()
             } else {
                 professionInputLayout.error = "Please select a valid profession"
             }

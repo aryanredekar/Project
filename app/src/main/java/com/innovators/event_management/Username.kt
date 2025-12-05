@@ -16,26 +16,32 @@ class Username : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = ContextCompat.getColor(this, R.color.primary_color)
         setContentView(R.layout.activity_username)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        val username : EditText = findViewById(R.id.usernameEditText)
-        val btn : Button = findViewById(R.id.submitUsernameButton)
 
-        btn.setOnClickListener (){
-            val et_un = username.text.toString().trim()
+        val phone = intent.getStringExtra("PHN") ?: ""
 
-            if(et_un.isEmpty()){
+        val usernameEt: EditText = findViewById(R.id.usernameEditText)
+        val btn: Button = findViewById(R.id.submitUsernameButton)
+
+        btn.setOnClickListener {
+            val et_un = usernameEt.text.toString().trim()
+
+            if (et_un.isEmpty()) {
                 Toast.makeText(this, "Enter Username", Toast.LENGTH_SHORT).show()
-            }
-            else{
-
+            } else {
+                // 👉 Pass phone + username to WorkingProffession
                 val intent = Intent(this, WorkingProffession::class.java)
-                intent.putExtra("user",et_un)
+                intent.putExtra("PHN", phone)
+                intent.putExtra("Username", et_un)
                 startActivity(intent)
+                finish()
             }
         }
     }
+
 }

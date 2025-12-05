@@ -39,7 +39,6 @@ class Login : AppCompatActivity() {
         btn = findViewById(R.id.loginButton)
 
         btn.setOnClickListener {
-            // Read phone here so we get the latest user input
             val phone = phno.text.toString().trim()
 
             if (phone.isEmpty()) {
@@ -47,22 +46,20 @@ class Login : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (phone.length != 10) { // adjust if you expect country code
+            if (phone.length != 10) { // change if you need country code
                 Toast.makeText(this, "Enter Valid Phone Number", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            // generate OTP now
             generatedOtp = (100000..999999).random().toString()
 
-            // Check permission and either send or request permission
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
                 == PackageManager.PERMISSION_GRANTED
             ) {
+                // Permission already granted
                 sendOtp(phone, generatedOtp)
-                val intent = Intent(this, WorkingProffession::class.java)
-                intent.putExtra("PHN",phone)
             } else {
+                // Ask for permission; onRequestPermissionsResult will handle send
                 ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.SEND_SMS),
@@ -76,7 +73,7 @@ class Login : AppCompatActivity() {
         try {
             val smsManager: SmsManager = SmsManager.getDefault()
             smsManager.sendTextMessage(
-                phone, // ensure correct format (e.g. "+91xxxxxxxxxx" if required)
+                phone,
                 null,
                 "Your OTP is: $otp. Please don't share it with anyone.",
                 null,
@@ -85,9 +82,10 @@ class Login : AppCompatActivity() {
 
             Toast.makeText(this, "OTP Sent to $phone", Toast.LENGTH_LONG).show()
 
-            // Open OTP screen and send OTP via Intent
+            // 👉 Pass BOTH OTP and phone to OTP screen
             val intent = Intent(this, OTP::class.java)
-            intent.putExtra("OTP_CODE", otp)            // keep this key same as OTP activity expects
+            intent.putExtra("OTP_CODE", otp)
+            intent.putExtra("PHN", phone)
             startActivity(intent)
 
         } catch (e: Exception) {
@@ -95,7 +93,6 @@ class Login : AppCompatActivity() {
         }
     }
 
-    // Handle permission result
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -105,7 +102,6 @@ class Login : AppCompatActivity() {
 
         if (requestCode == SMS_PERMISSION_REQUEST) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                // Permission granted — re-read the phone field and send OTP
                 val phone = phno.text.toString().trim()
                 if (phone.isNotEmpty() && generatedOtp.isNotEmpty()) {
                     sendOtp(phone, generatedOtp)

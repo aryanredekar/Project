@@ -21,11 +21,8 @@ class OTP : AppCompatActivity() {
     private lateinit var resendOTPGen: TextView
 
     private lateinit var enteredPhoneNo: String
-
-    // OTP currently expected
     private var generatedOtp: String = ""
 
-    // Resend limit & timer
     private var resendCount = 0
     private val maxResendAttempts = 3
     private var cooldownTimer: CountDownTimer? = null
@@ -43,11 +40,10 @@ class OTP : AppCompatActivity() {
         verifyOtpButton = findViewById(R.id.verifyOtpButton)
         resendOTPGen = findViewById(R.id.resendOtpText)
 
-        // Get OTP and phone from Login activity
+        // ✅ Get OTP & phone from Login
         generatedOtp = intent.getStringExtra("OTP_CODE") ?: ""
-        enteredPhoneNo = intent.getStringExtra("PHONE_NUMBER") ?: ""
+        enteredPhoneNo = intent.getStringExtra("PHN") ?: ""
 
-        // Verify button logic
         verifyOtpButton.setOnClickListener {
             val enteredOtp = otpEditText.text.toString().trim()
 
@@ -55,7 +51,10 @@ class OTP : AppCompatActivity() {
                 Toast.makeText(this, "Please enter OTP", Toast.LENGTH_SHORT).show()
             } else if (enteredOtp == generatedOtp) {
                 Toast.makeText(this, "OTP Verified", Toast.LENGTH_LONG).show()
+
+                // 👉 Go to Username and pass phone forward
                 val intent = Intent(this, Username::class.java)
+                intent.putExtra("PHN", enteredPhoneNo)
                 startActivity(intent)
                 finish()
             } else {
@@ -63,9 +62,7 @@ class OTP : AppCompatActivity() {
             }
         }
 
-        // Resend OTP text click
         resendOTPGen.setOnClickListener {
-            // Check max attempts
             if (resendCount >= maxResendAttempts) {
                 Toast.makeText(this, "You reached max resend attempts", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
@@ -83,10 +80,8 @@ class OTP : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Generate new OTP
             generatedOtp = (100000..999999).random().toString()
 
-            // Check SMS permission
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
                 == PackageManager.PERMISSION_GRANTED
             ) {
@@ -119,12 +114,11 @@ class OTP : AppCompatActivity() {
         }
     }
 
-    // 1-minute cooldown after each resend
     private fun startCooldownTimer() {
         resendOTPGen.isEnabled = false
 
         cooldownTimer?.cancel()
-        cooldownTimer = object : CountDownTimer(60_000, 1000) { // 60 seconds
+        cooldownTimer = object : CountDownTimer(60_000, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 val seconds = millisUntilFinished / 1000
                 resendOTPGen.text = "Resend in ${seconds}s"
